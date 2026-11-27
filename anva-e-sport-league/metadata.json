@@ -1,0 +1,6 @@
+{
+  "name": "ANVA E-Sport League",
+  "description": "Official landing page and integrated document management system for ANVA E-Sport League Season 1 (Honor of Kings Championship 2026).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
