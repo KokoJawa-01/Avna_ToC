@@ -1,0 +1,358 @@
+<style>
+
+  /* ══════════════════════════════════════════════════
+     STYLE_ADVANCED.html
+     Advanced UI: reveals, toasts, search, skeletons,
+     bracket zoom, confetti canvas, scrollspy nav,
+     refresh badge, modal tags
+  ══════════════════════════════════════════════════ */
+
+  /* ── SCROLL REVEAL ─────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity .65s ease, transform .65s ease;
+  }
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-card {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .reveal-card.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── SCROLLSPY ACTIVE LINK ─────────────────────── */
+  .nav-menu a.nav-active {
+    color: #C0C0C0;
+  }
+  .nav-menu a.nav-active::after {
+    width: 100%;
+  }
+
+  /* Navbar adds shadow when scrolled */
+  .navbar-scrolled {
+    box-shadow: 0 4px 30px rgba(0,0,0,.6);
+  }
+
+  /* ── TOAST NOTIFICATIONS ───────────────────────── */
+  #toastContainer {
+    position: fixed;
+    bottom: 28px;
+    right: 24px;
+    z-index: 99998;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: Rajdhani;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.1);
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: none;
+    max-width: 280px;
+  }
+  .toast.toast-show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .toast-success { background: rgba(0,200,100,.25); border-color: rgba(0,200,100,.3); }
+  .toast-error   { background: rgba(220,50,50,.25);  border-color: rgba(220,50,50,.3); }
+  .toast-info    { background: rgba(80,150,255,.25); border-color: rgba(80,150,255,.3); }
+
+  /* ── REFRESH BADGE ─────────────────────────────── */
+  .refresh-badge {
+    position: fixed;
+    top: 80px;
+    right: 18px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Orbitron;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    background: rgba(5,7,13,.85);
+    border: 1px solid rgba(255,255,255,.07);
+    padding: 5px 11px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+    transition: color .3s;
+  }
+  .refresh-badge.pulse .refresh-icon {
+    animation: spinOnce .6s ease;
+    color: #7dffb2;
+  }
+  @keyframes spinOnce {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .refresh-icon { font-size: 14px; }
+
+  /* ── TEAM SEARCH ───────────────────────────────── */
+  .search-bar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+  .search-bar {
+    width: 100%;
+    max-width: 420px;
+    padding: 13px 20px;
+    background: rgba(16,20,31,.95);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 50px;
+    color: white;
+    font-family: Rajdhani;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .search-bar::placeholder { color: rgba(255,255,255,.3); }
+  .search-bar:focus {
+    border-color: rgba(192,192,192,.5);
+    box-shadow: 0 0 20px rgba(192,192,192,.1);
+  }
+
+  /* ── SKELETON LOADERS ──────────────────────────── */
+  @keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position:  400px 0; }
+  }
+  .skeleton-bg {
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,.09) 50%,
+      rgba(255,255,255,.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 10px;
+  }
+  .skeleton-card {
+    height: 160px;
+    border-radius: 14px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,.08) 50%,
+      rgba(255,255,255,.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+    border: 1px solid rgba(255,255,255,.05);
+  }
+  .skeleton-table { padding: 10px; }
+  .skeleton-row {
+    border-radius: 6px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,.08) 50%,
+      rgba(255,255,255,.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  .skeleton-bracket {
+    display: flex;
+    gap: 80px;
+    padding: 20px;
+  }
+  .skeleton-bracket .skeleton-card {
+    width: 240px;
+    height: 200px;
+    flex-shrink: 0;
+  }
+
+  /* ── BRACKET CONTROLS ──────────────────────────── */
+  .bracket-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .bracket-btn {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    color: white;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bracket-btn:hover {
+    background: rgba(255,255,255,.14);
+    transform: scale(1.1);
+  }
+  .zoom-label {
+    font-family: Orbitron;
+    font-size: 12px;
+    color: rgba(255,255,255,.4);
+    margin-left: 4px;
+  }
+
+  /* Bracket viewport — scrollable & draggable */
+  #bracketViewport {
+    overflow: auto;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.05);
+    background: rgba(5,7,13,.5);
+    min-height: 160px;
+  }
+  #bracketViewport:active { cursor: grabbing; }
+  #bracketContainer {
+    transform-origin: top left;
+    transition: transform .2s ease;
+    padding: 30px;
+  }
+
+  /* ── CONFETTI CANVAS ───────────────────────────── */
+  #confettiCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    border-radius: 24px;
+  }
+
+  /* ── HAMBURGER ACTIVE STATE ─────────────────────── */
+  .hamburger.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  .hamburger.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  .hamburger span { transition: .25s; }
+
+  /* ── MODAL TAGS ─────────────────────────────────── */
+  .modal-tags {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .modal-tag {
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+    font-size: 13px;
+    font-family: Rajdhani;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+
+  /* ── LIVE MATCH IMPROVEMENTS ─────────────────────── */
+  .match-round {
+    font-family: Orbitron;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .match-score {
+    font-family: Orbitron;
+    font-size: 32px;
+    margin: 12px 0;
+    color: white;
+  }
+  .match-map {
+    margin-top: 12px;
+    font-size: 12px;
+    opacity: .4;
+    letter-spacing: 1px;
+  }
+
+  /* ── EMPTY STATE ─────────────────────────────────── */
+  .empty-msg {
+    opacity: .35;
+    text-align: center;
+    padding: 48px 20px;
+    letter-spacing: 2px;
+    font-size: 13px;
+    font-family: Rajdhani;
+  }
+
+  /* ── SCHEDULE IMPROVEMENTS ───────────────────────── */
+  .schedule-card h3 {
+    font-family: Orbitron;
+    font-size: 13px;
+    color: var(--silver);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .match-teams {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: white;
+  }
+  .match-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.6);
+    letter-spacing: .5px;
+  }
+
+  /* ── TEAM CARD IMPROVEMENTS ─────────────────────── */
+  .team-card { cursor: pointer; }
+  .team-rank {
+    font-family: Orbitron;
+    font-size: 26px;
+    color: var(--silver);
+    margin-bottom: 6px;
+  }
+  .winrate-bar-wrap {
+    margin-top: 12px;
+    background: rgba(255,255,255,.07);
+    border-radius: 20px;
+    height: 5px;
+    overflow: hidden;
+  }
+  .winrate-bar {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(192,192,192,.5), #fff);
+    border-radius: 20px;
+    transition: width 1s ease;
+  }
+
+  /* ── RESPONSIVE ─────────────────────────────────── */
+  @media (max-width: 768px) {
+    .refresh-badge { top: 76px; right: 10px; font-size: 10px; padding: 4px 9px; }
+    .bracket-controls { gap: 8px; }
+    #bracketViewport { min-height: 120px; }
+  }
+
+</style>

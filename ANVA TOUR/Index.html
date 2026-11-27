@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ANVA E-Sport Tournament – Delta Force Mobile Championship. Live bracket, standings, schedule, and stream.">
+  <title>ANVA E-Sport Tournament</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <?!= include('Style_HUD'); ?>
+  <?!= include('Style_Bracket'); ?>
+  <?!= include('Style_Champion'); ?>
+  <?!= include('Style'); ?>
+  <?!= include('Style_Advanced'); ?>
+</head>
+
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="loading-logo" alt="ANVA Logo">
+      <h2 style="font-family:Orbitron;margin-top:16px;letter-spacing:2px;">ANVA E-SPORTS</h2>
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+      <p style="letter-spacing:2px;font-size:12px;opacity:.6;">INITIALIZING TOURNAMENT SYSTEM...</p>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer"></div>
+
+  <!-- DATA REFRESH BADGE -->
+  <div id="refreshBadge" class="refresh-badge" title="Last data refresh">
+    <span class="refresh-icon">&#8635;</span>
+    <span id="refreshTime">--:--</span>
+  </div>
+
+  <!-- ANIMATED BACKGROUND -->
+  <div class="background-wrapper">
+    <div class="battlefield-overlay"></div>
+    <div class="radar-scan"></div>
+    <canvas id="particles"></canvas>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="logo-box">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="nav-logo" alt="ANVA">
+      <div class="logo-text">ANVA E-SPORT</div>
+    </div>
+
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="#hero"      data-nav="hero">HOME</a></li>
+      <li><a href="#stats"     data-nav="stats">STATS</a></li>
+      <li><a href="#live"      data-nav="live">LIVE</a></li>
+      <li><a href="#bracket"   data-nav="bracket">BRACKET</a></li>
+      <li><a href="#stream"    data-nav="stream">STREAM</a></li>
+      <li><a href="#schedule"  data-nav="schedule">SCHEDULE</a></li>
+      <li><a href="#teams"     data-nav="teams">TEAMS</a></li>
+      <li><a href="#standings" data-nav="standings">STANDINGS</a></li>
+    </ul>
+
+    <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-content reveal">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="hero-logo" alt="ANVA Logo">
+      <h1>ANVA E-SPORT TOURNAMENT</h1>
+      <h2>DELTA FORCE MOBILE CHAMPIONSHIP</h2>
+      <div id="countdown">Loading...</div>
+      <p>28 ELITE TEAMS &bull; LIVE TOURNAMENT &bull; COMMUNITY EVENT</p>
+      <div class="hero-buttons">
+        <button onclick="scrollTo('bracket')">&#127942; VIEW BRACKET</button>
+        <button onclick="scrollTo('schedule')">&#128197; MATCH SCHEDULE</button>
+        <button onclick="scrollTo('stream')">&#127895; WATCH STREAM</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats" class="reveal">
+    <h2 class="section-title">TOURNAMENT STATS</h2>
+    <div class="stats-grid">
+      <div class="stat-box skeleton-box">
+        <h3 id="totalTeams" class="counter" data-target="28">0</h3>
+        <p>Total Teams</p>
+      </div>
+      <div class="stat-box skeleton-box">
+        <h3 id="totalMatches" class="counter" data-target="54">0</h3>
+        <p>Total Matches</p>
+      </div>
+      <div class="stat-box skeleton-box">
+        <h3 id="prizePool">Rp0</h3>
+        <p>Prize Pool</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE MATCHES -->
+  <section id="live" class="reveal">
+    <h2 class="section-title">LIVE MATCH CENTER</h2>
+    <div id="liveMatches" class="grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <!-- BRACKET -->
+  <section id="bracket" class="reveal">
+    <h2 class="section-title">TOURNAMENT BRACKET</h2>
+    <div class="bracket-controls">
+      <button class="bracket-btn" id="zoomIn"  onclick="bracketZoom(0.15)" title="Zoom In">&#43;</button>
+      <button class="bracket-btn" id="zoomOut" onclick="bracketZoom(-0.15)" title="Zoom Out">&#8722;</button>
+      <button class="bracket-btn" onclick="bracketReset()" title="Reset View">&#8635;</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+    </div>
+    <div id="bracketViewport">
+      <div id="bracketContainer">
+        <div class="skeleton-bracket">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STREAM -->
+  <section id="stream" class="reveal">
+    <h2 class="section-title">LIVE STREAM</h2>
+    <div class="stream-card">
+      <div class="stream-placeholder" id="streamPlaceholder">
+        <div class="icon">&#128225;</div>
+        <span>STREAM BELUM AKTIF</span>
+        <span style="font-size:13px;opacity:.5;">Live stream will appear here when the event starts</span>
+      </div>
+      <iframe id="liveFrame" width="100%" height="650" src="" allowfullscreen style="display:none;"></iframe>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section id="schedule" class="reveal">
+    <h2 class="section-title">MATCH SCHEDULE</h2>
+    <div id="scheduleContainer" class="grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="teams" class="reveal">
+    <h2 class="section-title">PARTICIPATING TEAMS</h2>
+    <div class="search-bar-wrap">
+      <input type="text" id="teamSearch" class="search-bar" placeholder="&#128269;  Search team..." oninput="filterTeams(this.value)">
+    </div>
+    <div id="teamsContainer" class="grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <!-- STANDINGS -->
+  <section id="standings" class="reveal">
+    <h2 class="section-title">STANDINGS</h2>
+    <div id="standingsContainer" class="table-wrapper">
+      <div class="skeleton-table">
+        <div class="skeleton-row" style="width:100%;height:40px;"></div>
+        <div class="skeleton-row" style="width:100%;height:36px;margin-top:4px;"></div>
+        <div class="skeleton-row" style="width:100%;height:36px;margin-top:4px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MVP -->
+  <section id="mvp" class="reveal">
+    <h2 class="section-title">MVP PLAYER</h2>
+    <div class="mvp-card">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="champion-logo" alt="MVP">
+      <h3>MVP OF TOURNAMENT</h3>
+      <p>Waiting for MVP announcement...</p>
+    </div>
+  </section>
+
+  <!-- CHAMPION -->
+  <section id="champion" class="reveal">
+    <h2 class="section-title">CHAMPION SPOTLIGHT</h2>
+    <div id="championCard">
+      <canvas id="confettiCanvas"></canvas>
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="champion-logo" alt="Champion">
+      <h3>WAITING FOR CHAMPION</h3>
+      <p>The next champion will be crowned here.</p>
+    </div>
+  </section>
+
+  <!-- TEAM MODAL -->
+  <div id="teamModal" onclick="if(event.target===this)closeTeamModal()">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeTeamModal()">&#10005;</span>
+      <div id="modalLogoWrap" style="margin-bottom:14px;">
+        <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" style="width:70px;border-radius:50%;border:2px solid rgba(255,255,255,.1);" alt="Team">
+      </div>
+      <h2 id="modalTeamName">TEAM NAME</h2>
+      <div class="modal-tags">
+        <span id="modalRank"    class="modal-tag">Rank: -</span>
+        <span id="modalWinrate" class="modal-tag">Winrate: -</span>
+      </div>
+      <p id="modalCaptain" style="margin-top:16px;opacity:.7;">Captain: -</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="footer-logo" alt="ANVA">
+    <p>ANVA E-SPORT TOURNAMENT &copy; 2026</p>
+    <p style="margin-top:8px;font-size:11px;opacity:.3;">AUTO-REFRESHES EVERY 15 SECONDS</p>
+  </footer>
+
+  <?!= include('Script_Particles'); ?>
+  <?!= include('Script_Bracket'); ?>
+  <?!= include('Script_Countdown'); ?>
+  <?!= include('Script_Advanced'); ?>
+
+  <script>
+
+    /* ── HELPERS ────────────────────────────── */
+    function scrollTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ── NAV TOGGLE ─────────────────────────── */
+    function toggleNav() {
+      const menu = document.getElementById('navMenu');
+      const btn  = document.getElementById('hamburger');
+      menu.classList.toggle('open');
+      btn.classList.toggle('active');
+    }
+
+    document.querySelectorAll('.nav-menu a').forEach(a => {
+      a.addEventListener('click', () => {
+        document.getElementById('navMenu').classList.remove('open');
+        document.getElementById('hamburger').classList.remove('active');
+      });
+    });
+
+    /* ── BRACKET ZOOM ───────────────────────── */
+    let _bracketScale = 1;
+    function bracketZoom(delta) {
+      _bracketScale = Math.min(2, Math.max(0.4, _bracketScale + delta));
+      document.getElementById('bracketContainer').style.transform = `scale(${_bracketScale})`;
+      document.getElementById('zoomLabel').textContent = Math.round(_bracketScale * 100) + '%';
+    }
+    function bracketReset() {
+      _bracketScale = 1;
+      document.getElementById('bracketContainer').style.transform = 'scale(1)';
+      document.getElementById('zoomLabel').textContent = '100%';
+    }
+
+    /* ── LOADING SCREEN ─────────────────────── */
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const ls = document.getElementById('loading-screen');
+        ls.classList.add('hide');
+        setTimeout(() => ls.style.display = 'none', 500);
+      }, 3000);
+
+      loadData();
+      setInterval(loadData, 15000);
+    });
+
+    /* ── DATA LOADER ────────────────────────── */
+    function loadData() {
+      google.script.run
+        .withSuccessHandler(data => {
+          loadTournament(data);
+          updateRefreshBadge();
+          showToast('Data refreshed ✓', 'success');
+        })
+        .withFailureHandler(err => {
+          console.error('Data load failed:', err);
+          showToast('Failed to load data', 'error');
+        })
+        .getTournamentData();
+    }
+
+    function updateRefreshBadge() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,'0');
+      const m = String(now.getMinutes()).padStart(2,'0');
+      const s = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('refreshTime').textContent = h + ':' + m + ':' + s;
+      const badge = document.getElementById('refreshBadge');
+      badge.classList.add('pulse');
+      setTimeout(() => badge.classList.remove('pulse'), 1000);
+    }
+
+    function loadTournament(data) {
+      renderStats(data.stats || []);
+      renderMatches(data.matches || []);
+      renderBracket(data.bracket || []);
+      renderSchedule(data.schedule || []);
+      renderTeams(data.teams || []);
+      renderStandings(data.standings || []);
+      setStream(data.stream || '');
+    }
+
+    /* ── STREAM ─────────────────────────────── */
+    function setStream(url) {
+      const frame       = document.getElementById('liveFrame');
+      const placeholder = document.getElementById('streamPlaceholder');
+      if (url && url.trim()) {
+        frame.src = url;
+        frame.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      }
+    }
+
+    /* ── RENDER STATS (animated counter) ───── */
+    function renderStats(stats) {
+      if (!stats.length) return;
+      const s = stats[0];
+      if (s.TotalTeams)   animateCounter('totalTeams',  parseInt(s.TotalTeams)  || 0);
+      if (s.TotalMatches) animateCounter('totalMatches', parseInt(s.TotalMatches) || 0);
+      if (s.PrizePool)    document.getElementById('prizePool').textContent = s.PrizePool;
+    }
+
+    /* ── RENDER LIVE MATCHES ────────────────── */
+    function renderMatches(matches) {
+      const el = document.getElementById('liveMatches');
+      if (!matches.length) {
+        el.innerHTML = '<p class="empty-msg">NO LIVE MATCHES RIGHT NOW</p>';
+        return;
+      }
+      el.innerHTML = matches.map(m => `
+        <div class="card live-card reveal-card">
+          <div class="live-badge">${m.Status || 'LIVE'}</div>
+          <p class="match-round">${m.Round || 'MATCH'}</p>
+          <h3>${m.TeamA || 'TBD'}</h3>
+          <h2 class="match-score">${m.ScoreA || 0} &ndash; ${m.ScoreB || 0}</h2>
+          <h3>${m.TeamB || 'TBD'}</h3>
+          <p class="match-map">MAP: ${m.Map || '-'}</p>
+        </div>
+      `).join('');
+    }
+
+    /* ── TEAMS (with search support) ───────── */
+    let _allTeams = [];
+    function renderTeams(teams) {
+      _allTeams = teams;
+      displayTeams(teams);
+    }
+
+    function displayTeams(teams) {
+      const el = document.getElementById('teamsContainer');
+      if (!teams.length) {
+        el.innerHTML = '<p class="empty-msg" style="grid-column:1/-1">NO TEAMS FOUND</p>';
+        return;
+      }
+      el.innerHTML = teams.map((team, idx) => {
+        const wr = parseFloat(team.Winrate) || 0;
+        const medal = idx === 0 ? '&#127945;' : idx === 1 ? '&#129352;' : idx === 2 ? '&#129353;' : '#' + (team.Rank || (idx+1));
+        return `
+          <div class="card team-card reveal-card" onclick='openTeamModal(${JSON.stringify(team)})' style="animation-delay:${idx*0.05}s">
+            <div class="team-rank">${medal}</div>
+            <h3>${team.TeamName || 'TBD'}</h3>
+            <p>Captain: ${team.Captain || '-'}</p>
+            <p style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.5);">Winrate: ${wr}%</p>
+            <div class="winrate-bar-wrap">
+              <div class="winrate-bar" style="width:${Math.min(wr,100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterTeams(query) {
+      const q = query.toLowerCase().trim();
+      if (!q) { displayTeams(_allTeams); return; }
+      displayTeams(_allTeams.filter(t =>
+        (t.TeamName || '').toLowerCase().includes(q) ||
+        (t.Captain  || '').toLowerCase().includes(q)
+      ));
+    }
+
+    /* ── RENDER SCHEDULE ────────────────────── */
+    function renderSchedule(schedule) {
+      const el = document.getElementById('scheduleContainer');
+      if (!schedule.length) {
+        el.innerHTML = '<p class="empty-msg" style="grid-column:1/-1">NO SCHEDULE YET</p>';
+        return;
+      }
+      el.innerHTML = schedule.map((item, i) => `
+        <div class="card schedule-card reveal-card" style="animation-delay:${i*0.06}s">
+          <h3>${item.MatchID || 'MATCH'}</h3>
+          <div class="match-teams">${item.TeamA || 'TBD'} vs ${item.TeamB || 'TBD'}</div>
+          <div class="match-meta">
+            <span class="tag">&#128197; ${item.Date || '-'}</span>
+            <span class="tag">&#128336; ${item.Time || '-'}</span>
+            <span class="tag">${item.Format || '-'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ── RENDER STANDINGS ───────────────────── */
+    function renderStandings(data) {
+      const el = document.getElementById('standingsContainer');
+      if (!data.length) {
+        el.innerHTML = '<p class="empty-msg">NO STANDINGS YET</p>';
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr>
+            <th>#</th><th>Team</th><th>W</th><th>L</th><th>Points</th>
+          </tr></thead>
+          <tbody>
+            ${data.map((t, i) => `
+              <tr class="reveal-card" style="animation-delay:${i*0.04}s">
+                <td>${t.Rank || (i+1)}</td>
+                <td>${t.Team || t.TeamName || '-'}</td>
+                <td>${t.Win || 0}</td>
+                <td>${t.Lose || 0}</td>
+                <td>${t.Points || 0}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /* ── TEAM MODAL ─────────────────────────── */
+    function openTeamModal(team) {
+      document.getElementById('modalTeamName').textContent  = team.TeamName || '-';
+      document.getElementById('modalRank').textContent      = 'Rank: ' + (team.Rank || '-');
+      document.getElementById('modalWinrate').textContent   = 'Winrate: ' + (team.Winrate || '-') + '%';
+      document.getElementById('modalCaptain').textContent   = 'Captain: ' + (team.Captain || '-');
+      document.getElementById('teamModal').style.display    = 'flex';
+    }
+
+    function closeTeamModal() {
+      document.getElementById('teamModal').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeTeamModal();
+    });
+
+  </script>
+
+</body>
+</html>

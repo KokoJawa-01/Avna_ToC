@@ -1,0 +1,2202 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ANVA E-Sport Tournament â€“ Delta Force Mobile Championship. Live bracket, standings, schedule, and stream.">
+  <title>ANVA E-Sport Tournament</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    .radar-scan {
+
+        position: absolute;
+
+        width: 900px;
+        height: 900px;
+
+        border-radius: 50%;
+
+        top: 50%;
+        left: 50%;
+
+        transform:
+            translate(-50%, -50%);
+
+        background:
+            conic-gradient(transparent,
+                rgba(255, 255, 255, .08),
+                transparent);
+
+        animation:
+            radarRotate 12s linear infinite;
+
+    }
+
+    @keyframes radarRotate {
+
+        from {
+            transform:
+                translate(-50%, -50%) rotate(0deg);
+        }
+
+        to {
+            transform:
+                translate(-50%, -50%) rotate(360deg);
+        }
+
+    }
+
+    .battlefield-overlay {
+
+        position: absolute;
+
+        inset: 0;
+
+        background:
+
+            linear-gradient(180deg,
+                rgba(0, 0, 0, .2),
+                rgba(0, 0, 0, .85));
+
+        backdrop-filter: blur(2px);
+
+    }
+
+    #particles {
+
+        position: absolute;
+
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+    }
+</style>
+  <style>
+
+  /* â”€â”€ BRACKET LAYOUT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #bracketContainer {
+    overflow-x: auto;
+    padding: 30px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bracket-wrapper {
+    display: flex;
+    gap: 80px;
+    align-items: flex-start;
+    min-width: max-content;
+    position: relative;
+  }
+
+  .round {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    min-width: 240px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .round-title {
+    font-family: Orbitron;
+    font-size: 13px;
+    color: #C0C0C0;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(192,192,192,.2);
+  }
+
+  /* â”€â”€ MATCH CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .match {
+    background: linear-gradient(160deg, rgba(18,22,35,.97), rgba(10,14,24,.97));
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    transition: transform .25s, box-shadow .25s;
+  }
+
+  .match::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(192,192,192,.5), transparent);
+  }
+
+  .match:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+
+  /* â”€â”€ TEAM ROW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .team {
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    transition: background .2s;
+  }
+
+  .team:first-of-type {
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+
+  .team:hover { background: rgba(255,255,255,.04); }
+
+  .team-winner {
+    background: rgba(255,255,255,.06) !important;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .team-winner .score {
+    color: #7dffb2;
+  }
+
+  /* â”€â”€ SCORE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .score {
+    font-weight: 700;
+    font-family: Orbitron;
+    font-size: 16px;
+    color: rgba(255,255,255,.7);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  /* â”€â”€ BYE TEAM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .bye-team {
+    background: rgba(0,255,120,.06);
+    color: #7dffb2;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .bye-team .score { color: #7dffb2; font-size: 16px; }
+
+  /* â”€â”€ SVG CONNECTORS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .connector-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+
+  .connector-line {
+    stroke: rgba(192,192,192,.35);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-dasharray: 4 3;
+    animation: dash 20s linear infinite;
+  }
+
+  @keyframes dash {
+    to { stroke-dashoffset: -100; }
+  }
+
+</style>
+  <style>
+
+  /* â”€â”€ CHAMPION CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #championCard {
+    max-width: 700px;
+    margin: auto;
+    padding: 48px 40px;
+    text-align: center;
+    background: linear-gradient(160deg, rgba(20,24,38,.98), rgba(10,14,24,.98));
+    border: 1px solid rgba(192,192,192,.15);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #championCard::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, gold, silver, gold, transparent);
+  }
+
+  #championCard h3 {
+    font-family: Orbitron;
+    font-size: 24px;
+    margin: 20px 0 10px;
+    letter-spacing: 2px;
+  }
+
+  #championCard p {
+    color: rgba(255,255,255,.5);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* â”€â”€ CHAMPION LOGO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .champion-logo {
+    width: 160px;
+    animation: champGlow 3s ease-in-out infinite;
+    border-radius: 50%;
+  }
+
+  @keyframes champGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(192,192,192,.3)); }
+    50%       { filter: drop-shadow(0 0 40px rgba(255,215,0,.6)) drop-shadow(0 0 80px silver); }
+  }
+
+</style>
+  <style>
+
+  /* â”€â”€ TOKENS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  :root {
+    --bg:     #05070D;
+    --bg2:    #0B0F19;
+    --card:   #10141F;
+    --silver: #C0C0C0;
+    --white:  #FFFFFF;
+    --accent: rgba(192,192,192,.15);
+  }
+
+  /* â”€â”€ RESET â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  a { text-decoration: none; color: var(--white); }
+
+  /* â”€â”€ BACKGROUND â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .background-wrapper {
+    position: fixed;
+    inset: 0;
+    z-index: -5;
+    background:
+      linear-gradient(rgba(0,0,0,.70), rgba(5,7,13,.95)),
+      url("https://drive.google.com/uc?export=view&id=11fpnl8X0O3n2foleRjl052EH-NHLwg3e");
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* â”€â”€ LOADING SCREEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity .5s ease;
+  }
+
+  #loading-screen.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loading-content { text-align: center; }
+
+  .loading-logo {
+    width: 220px;
+    animation: logoPulse 2s infinite;
+  }
+
+  .loading-bar {
+    width: 320px;
+    height: 8px;
+    margin: 25px auto;
+    background: rgba(255,255,255,.1);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .loading-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #888, #fff, #888);
+    animation: loadingBar 3s linear forwards;
+  }
+
+  @keyframes loadingBar { from { width: 0 } to { width: 100% } }
+
+  @keyframes logoPulse { 50% { transform: scale(1.05); } }
+
+  /* â”€â”€ NAVBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    background: rgba(5,7,13,.80);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    z-index: 1000;
+  }
+
+  .logo-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-logo { width: 48px; }
+
+  .logo-text {
+    font-family: Orbitron;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  /* Nav menu â€” desktop default = visible */
+  .nav-menu {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-menu a {
+    font-family: Rajdhani;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 1px;
+    position: relative;
+    padding-bottom: 4px;
+    transition: color .2s;
+  }
+
+  .nav-menu a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--silver);
+    transition: width .3s;
+  }
+
+  .nav-menu a:hover { color: var(--silver); }
+  .nav-menu a:hover::after { width: 100%; }
+
+  /* Hamburger â€” hidden by default on desktop */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: white;
+    border-radius: 2px;
+    transition: .3s;
+  }
+
+  /* â”€â”€ HERO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #hero {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .hero-logo {
+    width: 220px;
+    filter: drop-shadow(0 0 20px rgba(255,255,255,.25));
+    animation: logoPulse 4s infinite;
+    transition: filter .4s;
+  }
+
+  .hero-logo:hover {
+    filter: drop-shadow(0 0 40px rgba(192,192,192,.7));
+  }
+
+  .hero-content h1 {
+    font-family: Orbitron;
+    font-size: clamp(32px, 6vw, 70px);
+    margin-top: 20px;
+    line-height: 1.1;
+  }
+
+  .hero-content h2 {
+    font-family: Rajdhani;
+    font-size: clamp(18px, 3vw, 32px);
+    margin-top: 10px;
+    color: var(--silver);
+  }
+
+  .hero-content > p {
+    margin-top: 15px;
+    letter-spacing: 2px;
+    font-size: 13px;
+    opacity: .7;
+  }
+
+  /* Countdown */
+  #countdown {
+    margin-top: 20px;
+    font-size: clamp(16px, 2.5vw, 26px);
+    font-family: Orbitron;
+    color: var(--silver);
+    letter-spacing: 3px;
+    background: rgba(255,255,255,.04);
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid rgba(255,255,255,.1);
+  }
+
+  .hero-buttons {
+    margin-top: 32px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-buttons button {
+    padding: 14px 28px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.18);
+    color: white;
+    font-family: Rajdhani;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: .25s;
+  }
+
+  .hero-buttons button:hover {
+    transform: translateY(-3px);
+    background: rgba(255,255,255,.13);
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  }
+
+  /* â”€â”€ SECTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  section { padding: 100px 40px; }
+
+  .section-title {
+    text-align: center;
+    font-family: Orbitron;
+    font-size: clamp(26px, 4vw, 42px);
+    margin-bottom: 50px;
+    letter-spacing: 2px;
+    position: relative;
+    padding-bottom: 18px;
+  }
+
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--silver), transparent);
+  }
+
+  /* â”€â”€ GRID & CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: rgba(16,20,31,.95);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 22px;
+    transition: transform .25s, box-shadow .25s;
+    cursor: default;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 28px rgba(192,192,192,.12);
+  }
+
+  .card h3 {
+    font-family: Orbitron;
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--white);
+  }
+
+  .card p {
+    font-size: 14px;
+    color: rgba(255,255,255,.6);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+
+  /* â”€â”€ LIVE MATCH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .live-card { position: relative; }
+
+  .live-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: #c0392b;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 20px;
+    animation: pulseLive 1s infinite;
+  }
+
+  .live-card h2 {
+    font-family: Orbitron;
+    font-size: 28px;
+    margin: 12px 0;
+    color: var(--white);
+  }
+
+  .live-card h3 { font-size: 15px; color: var(--silver); }
+
+  .live-card p {
+    margin-top: 10px;
+    font-size: 13px;
+    color: rgba(255,255,255,.5);
+  }
+
+  @keyframes pulseLive { 50% { opacity: .3; } }
+
+  /* â”€â”€ STATS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .stat-box {
+    padding: 28px 20px;
+    background: rgba(16,20,31,.95);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    text-align: center;
+    transition: .3s;
+  }
+
+  .stat-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 24px rgba(192,192,192,.12);
+  }
+
+  .stat-box h3 {
+    font-size: 44px;
+    font-family: Orbitron;
+    color: var(--silver);
+    margin-bottom: 8px;
+  }
+
+  .stat-box p {
+    font-size: 13px;
+    letter-spacing: 2px;
+    opacity: .6;
+    text-transform: uppercase;
+  }
+
+  /* â”€â”€ STREAM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .stream-card {
+    background: rgba(16,20,31,.95);
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.08);
+    overflow: hidden;
+  }
+
+  .stream-card iframe {
+    border: none;
+    border-radius: 12px;
+    display: block;
+  }
+
+  .stream-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 350px;
+    color: rgba(255,255,255,.4);
+    font-family: Rajdhani;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .stream-placeholder .icon {
+    font-size: 48px;
+    opacity: .3;
+  }
+
+  /* â”€â”€ TABLE / STANDINGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .table-wrapper {
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.07);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: rgba(192,192,192,.08);
+  }
+
+  th {
+    padding: 14px 16px;
+    font-family: Rajdhani;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--silver);
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+
+  td {
+    padding: 13px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    text-align: left;
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,.03); }
+
+  tbody tr:first-child td { color: gold; font-weight: 700; }
+  tbody tr:nth-child(2) td { color: silver; font-weight: 600; }
+  tbody tr:nth-child(3) td { color: #cd7f32; font-weight: 600; }
+
+  /* â”€â”€ MVP / CHAMPION CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .mvp-card {
+    max-width: 600px;
+    margin: auto;
+    padding: 36px 30px;
+    background: rgba(16,20,31,.95);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    text-align: center;
+  }
+
+  .mvp-card h3, #championCard h3 {
+    font-family: Orbitron;
+    font-size: 22px;
+    margin: 16px 0 10px;
+  }
+
+  .mvp-card p, #championCard p {
+    color: rgba(255,255,255,.55);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* â”€â”€ TEAM MODAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #teamModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 99999;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-content {
+    width: 440px;
+    max-width: 92%;
+    background: #0e1220;
+    padding: 32px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.1);
+    text-align: center;
+    animation: modalIn .25s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(.95); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .modal-content h2 {
+    font-family: Orbitron;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .modal-content p {
+    font-size: 14px;
+    color: rgba(255,255,255,.6);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .close-modal {
+    float: right;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+    opacity: .7;
+    transition: opacity .2s;
+  }
+
+  .close-modal:hover { opacity: 1; }
+
+  /* â”€â”€ FOOTER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  footer {
+    padding: 50px 40px;
+    text-align: center;
+    background: var(--bg);
+    border-top: 1px solid rgba(255,255,255,.07);
+  }
+
+  .footer-logo {
+    width: 80px;
+    margin-bottom: 14px;
+    opacity: .8;
+  }
+
+  footer p {
+    font-family: Rajdhani;
+    font-size: 13px;
+    letter-spacing: 2px;
+    opacity: .4;
+  }
+
+  /* â”€â”€ SCHEDULE CARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .schedule-card h3 {
+    font-family: Orbitron;
+    font-size: 15px;
+    color: var(--silver);
+    margin-bottom: 10px;
+  }
+
+  .schedule-card .match-teams {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .schedule-card .match-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .schedule-card .tag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.6);
+    letter-spacing: .5px;
+  }
+
+  /* â”€â”€ TEAM CARD IMPROVEMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .team-card { cursor: pointer; }
+
+  .team-card .team-rank {
+    font-family: Orbitron;
+    font-size: 28px;
+    color: var(--silver);
+    margin-bottom: 6px;
+  }
+
+  .team-card .winrate-bar-wrap {
+    margin-top: 12px;
+    background: rgba(255,255,255,.07);
+    border-radius: 20px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .team-card .winrate-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #888, #fff);
+    border-radius: 20px;
+    transition: width .8s ease;
+  }
+
+  /* â”€â”€ RESPONSIVE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  @media (max-width: 768px) {
+
+    .navbar { padding: 0 20px; }
+
+    /* Hide normal nav, show hamburger */
+    .nav-menu {
+      display: none;
+      position: absolute;
+      top: 70px; left: 0; right: 0;
+      flex-direction: column;
+      background: rgba(5,7,13,.97);
+      padding: 20px;
+      gap: 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-menu.open { display: flex; }
+
+    .hamburger { display: flex; }
+
+    section { padding: 70px 20px; }
+
+    .hero-content h1 { font-size: 36px; }
+    .hero-content h2 { font-size: 20px; }
+    .hero-logo { width: 160px; }
+
+    .stream-card { padding: 10px; }
+    .close-modal { font-size: 20px; }
+
+    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+    footer { padding: 40px 20px; }
+  }
+
+</style>
+
+  <style>
+
+  /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     STYLE_ADVANCED.html
+     Advanced UI: reveals, toasts, search, skeletons,
+     bracket zoom, confetti canvas, scrollspy nav,
+     refresh badge, modal tags
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+  /* â”€â”€ SCROLL REVEAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity .65s ease, transform .65s ease;
+  }
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-card {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .reveal-card.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* â”€â”€ SCROLLSPY ACTIVE LINK â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .nav-menu a.nav-active {
+    color: #C0C0C0;
+  }
+  .nav-menu a.nav-active::after {
+    width: 100%;
+  }
+
+  /* Navbar adds shadow when scrolled */
+  .navbar-scrolled {
+    box-shadow: 0 4px 30px rgba(0,0,0,.6);
+  }
+
+  /* â”€â”€ TOAST NOTIFICATIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #toastContainer {
+    position: fixed;
+    bottom: 28px;
+    right: 24px;
+    z-index: 99998;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: Rajdhani;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.1);
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: none;
+    max-width: 280px;
+  }
+  .toast.toast-show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .toast-success { background: rgba(0,200,100,.25); border-color: rgba(0,200,100,.3); }
+  .toast-error   { background: rgba(220,50,50,.25);  border-color: rgba(220,50,50,.3); }
+  .toast-info    { background: rgba(80,150,255,.25); border-color: rgba(80,150,255,.3); }
+
+  /* â”€â”€ REFRESH BADGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .refresh-badge {
+    position: fixed;
+    top: 80px;
+    right: 18px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Orbitron;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    background: rgba(5,7,13,.85);
+    border: 1px solid rgba(255,255,255,.07);
+    padding: 5px 11px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+    transition: color .3s;
+  }
+  .refresh-badge.pulse .refresh-icon {
+    animation: spinOnce .6s ease;
+    color: #7dffb2;
+  }
+  @keyframes spinOnce {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .refresh-icon { font-size: 14px; }
+
+  /* â”€â”€ TEAM SEARCH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .search-bar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+  .search-bar {
+    width: 100%;
+    max-width: 420px;
+    padding: 13px 20px;
+    background: rgba(16,20,31,.95);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 50px;
+    color: white;
+    font-family: Rajdhani;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .search-bar::placeholder { color: rgba(255,255,255,.3); }
+  .search-bar:focus {
+    border-color: rgba(192,192,192,.5);
+    box-shadow: 0 0 20px rgba(192,192,192,.1);
+  }
+
+  /* â”€â”€ SKELETON LOADERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  @keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position:  400px 0; }
+  }
+  .skeleton-bg {
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,.09) 50%,
+      rgba(255,255,255,.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 10px;
+  }
+  .skeleton-card {
+    height: 160px;
+    border-radius: 14px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,.08) 50%,
+      rgba(255,255,255,.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+    border: 1px solid rgba(255,255,255,.05);
+  }
+  .skeleton-table { padding: 10px; }
+  .skeleton-row {
+    border-radius: 6px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.04) 25%,
+      rgba(255,255,255,.08) 50%,
+      rgba(255,255,255,.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  .skeleton-bracket {
+    display: flex;
+    gap: 80px;
+    padding: 20px;
+  }
+  .skeleton-bracket .skeleton-card {
+    width: 240px;
+    height: 200px;
+    flex-shrink: 0;
+  }
+
+  /* â”€â”€ BRACKET CONTROLS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .bracket-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .bracket-btn {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    color: white;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bracket-btn:hover {
+    background: rgba(255,255,255,.14);
+    transform: scale(1.1);
+  }
+  .zoom-label {
+    font-family: Orbitron;
+    font-size: 12px;
+    color: rgba(255,255,255,.4);
+    margin-left: 4px;
+  }
+
+  /* Bracket viewport â€” scrollable & draggable */
+  #bracketViewport {
+    overflow: auto;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.05);
+    background: rgba(5,7,13,.5);
+    min-height: 160px;
+  }
+  #bracketViewport:active { cursor: grabbing; }
+  #bracketContainer {
+    transform-origin: top left;
+    transition: transform .2s ease;
+    padding: 30px;
+  }
+
+  /* â”€â”€ CONFETTI CANVAS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  #confettiCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    border-radius: 24px;
+  }
+
+  /* â”€â”€ HAMBURGER ACTIVE STATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .hamburger.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  .hamburger.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  .hamburger span { transition: .25s; }
+
+  /* â”€â”€ MODAL TAGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .modal-tags {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .modal-tag {
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+    font-size: 13px;
+    font-family: Rajdhani;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+
+  /* â”€â”€ LIVE MATCH IMPROVEMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .match-round {
+    font-family: Orbitron;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .match-score {
+    font-family: Orbitron;
+    font-size: 32px;
+    margin: 12px 0;
+    color: white;
+  }
+  .match-map {
+    margin-top: 12px;
+    font-size: 12px;
+    opacity: .4;
+    letter-spacing: 1px;
+  }
+
+  /* â”€â”€ EMPTY STATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .empty-msg {
+    opacity: .35;
+    text-align: center;
+    padding: 48px 20px;
+    letter-spacing: 2px;
+    font-size: 13px;
+    font-family: Rajdhani;
+  }
+
+  /* â”€â”€ SCHEDULE IMPROVEMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .schedule-card h3 {
+    font-family: Orbitron;
+    font-size: 13px;
+    color: var(--silver);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .match-teams {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: white;
+  }
+  .match-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.6);
+    letter-spacing: .5px;
+  }
+
+  /* â”€â”€ TEAM CARD IMPROVEMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  .team-card { cursor: pointer; }
+  .team-rank {
+    font-family: Orbitron;
+    font-size: 26px;
+    color: var(--silver);
+    margin-bottom: 6px;
+  }
+  .winrate-bar-wrap {
+    margin-top: 12px;
+    background: rgba(255,255,255,.07);
+    border-radius: 20px;
+    height: 5px;
+    overflow: hidden;
+  }
+  .winrate-bar {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(192,192,192,.5), #fff);
+    border-radius: 20px;
+    transition: width 1s ease;
+  }
+
+  /* â”€â”€ RESPONSIVE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  @media (max-width: 768px) {
+    .refresh-badge { top: 76px; right: 10px; font-size: 10px; padding: 4px 9px; }
+    .bracket-controls { gap: 8px; }
+    #bracketViewport { min-height: 120px; }
+  }
+
+</style>
+
+<script>
+window.google = { script: { run: {
+  withSuccessHandler: function(cb) { this._cb = cb; return this; },
+  withFailureHandler: function() { return this; },
+  getTournamentData: function() {
+    var self = this;
+    setTimeout(function() {
+      self._cb({
+        stats: [{ TotalTeams: 28, TotalMatches: 54, PrizePool: "Rp 10.000.000" }],
+        teams: [
+          { TeamName:"DELTA SQUAD",   Rank:1, Winrate:85, Captain:"AlifGaming"  },
+          { TeamName:"STORM RIDERS",  Rank:2, Winrate:78, Captain:"ZkeyPlayer"  },
+          { TeamName:"IRON WOLVES",   Rank:3, Winrate:72, Captain:"RamboXX"     },
+          { TeamName:"SHADOW UNIT",   Rank:4, Winrate:65, Captain:"NightHawkDF" },
+          { TeamName:"BLAZE CORP",    Rank:5, Winrate:58, Captain:"BlazeMaster" },
+          { TeamName:"GHOST RECON",   Rank:6, Winrate:52, Captain:"PhantomX"    }
+        ],
+        matches: [
+          { TeamA:"DELTA SQUAD", TeamB:"STORM RIDERS", ScoreA:3, ScoreB:1, Map:"Quarry Zone", Status:"LIVE", Round:"SEMI FINAL" },
+          { TeamA:"IRON WOLVES", TeamB:"SHADOW UNIT",  ScoreA:2, ScoreB:2, Map:"City Ruins",  Status:"LIVE", Round:"SEMI FINAL" }
+        ],
+        bracket: [
+          { Round:"ROUND 1",    TeamA:"DELTA SQUAD",  TeamB:"BLAZE CORP",   ScoreA:2, ScoreB:0 },
+          { Round:"ROUND 1",    TeamA:"STORM RIDERS", TeamB:"GHOST RECON",  ScoreA:2, ScoreB:1 },
+          { Round:"ROUND 1",    TeamA:"IRON WOLVES",  TeamB:"BYE",          ScoreA:2, ScoreB:0 },
+          { Round:"ROUND 1",    TeamA:"SHADOW UNIT",  TeamB:"BLAZE CORP B", ScoreA:2, ScoreB:0 },
+          { Round:"SEMI FINAL", TeamA:"DELTA SQUAD",  TeamB:"STORM RIDERS", ScoreA:3, ScoreB:1 },
+          { Round:"SEMI FINAL", TeamA:"IRON WOLVES",  TeamB:"SHADOW UNIT",  ScoreA:2, ScoreB:2 }
+        ],
+        schedule: [
+          { MatchID:"M001", TeamA:"DELTA SQUAD",  TeamB:"STORM RIDERS", Date:"2026-08-01", Time:"18:00 WIB", Format:"BO5" },
+          { MatchID:"M002", TeamA:"IRON WOLVES",  TeamB:"SHADOW UNIT",  Date:"2026-08-01", Time:"20:00 WIB", Format:"BO3" },
+          { MatchID:"M003", TeamA:"BLAZE CORP",   TeamB:"GHOST RECON",  Date:"2026-08-02", Time:"15:00 WIB", Format:"BO3" }
+        ],
+        standings: [
+          { Rank:1, Team:"DELTA SQUAD",  Win:5, Lose:0, Points:15 },
+          { Rank:2, Team:"STORM RIDERS", Win:4, Lose:1, Points:12 },
+          { Rank:3, Team:"IRON WOLVES",  Win:3, Lose:2, Points:9  },
+          { Rank:4, Team:"SHADOW UNIT",  Win:2, Lose:3, Points:6  },
+          { Rank:5, Team:"BLAZE CORP",   Win:1, Lose:4, Points:3  },
+          { Rank:6, Team:"GHOST RECON",  Win:0, Lose:5, Points:0  }
+        ],
+        stream: ""
+      });
+    }, 800);
+  }
+}}};
+</script>
+</head>
+
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="loading-logo" alt="ANVA Logo">
+      <h2 style="font-family:Orbitron;margin-top:16px;letter-spacing:2px;">ANVA E-SPORTS</h2>
+      <div class="loading-bar"><div class="loading-fill"></div></div>
+      <p style="letter-spacing:2px;font-size:12px;opacity:.6;">INITIALIZING TOURNAMENT SYSTEM...</p>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer"></div>
+
+  <!-- DATA REFRESH BADGE -->
+  <div id="refreshBadge" class="refresh-badge" title="Last data refresh">
+    <span class="refresh-icon">&#8635;</span>
+    <span id="refreshTime">--:--</span>
+  </div>
+
+  <!-- ANIMATED BACKGROUND -->
+  <div class="background-wrapper">
+    <div class="battlefield-overlay"></div>
+    <div class="radar-scan"></div>
+    <canvas id="particles"></canvas>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="logo-box">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="nav-logo" alt="ANVA">
+      <div class="logo-text">ANVA E-SPORT</div>
+    </div>
+
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="#hero"      data-nav="hero">HOME</a></li>
+      <li><a href="#stats"     data-nav="stats">STATS</a></li>
+      <li><a href="#live"      data-nav="live">LIVE</a></li>
+      <li><a href="#bracket"   data-nav="bracket">BRACKET</a></li>
+      <li><a href="#stream"    data-nav="stream">STREAM</a></li>
+      <li><a href="#schedule"  data-nav="schedule">SCHEDULE</a></li>
+      <li><a href="#teams"     data-nav="teams">TEAMS</a></li>
+      <li><a href="#standings" data-nav="standings">STANDINGS</a></li>
+    </ul>
+
+    <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-content reveal">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="hero-logo" alt="ANVA Logo">
+      <h1>ANVA E-SPORT TOURNAMENT</h1>
+      <h2>DELTA FORCE MOBILE CHAMPIONSHIP</h2>
+      <div id="countdown">Loading...</div>
+      <p>28 ELITE TEAMS &bull; LIVE TOURNAMENT &bull; COMMUNITY EVENT</p>
+      <div class="hero-buttons">
+        <button onclick="scrollTo('bracket')">&#127942; VIEW BRACKET</button>
+        <button onclick="scrollTo('schedule')">&#128197; MATCH SCHEDULE</button>
+        <button onclick="scrollTo('stream')">&#127895; WATCH STREAM</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats" class="reveal">
+    <h2 class="section-title">TOURNAMENT STATS</h2>
+    <div class="stats-grid">
+      <div class="stat-box skeleton-box">
+        <h3 id="totalTeams" class="counter" data-target="28">0</h3>
+        <p>Total Teams</p>
+      </div>
+      <div class="stat-box skeleton-box">
+        <h3 id="totalMatches" class="counter" data-target="54">0</h3>
+        <p>Total Matches</p>
+      </div>
+      <div class="stat-box skeleton-box">
+        <h3 id="prizePool">Rp0</h3>
+        <p>Prize Pool</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE MATCHES -->
+  <section id="live" class="reveal">
+    <h2 class="section-title">LIVE MATCH CENTER</h2>
+    <div id="liveMatches" class="grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <!-- BRACKET -->
+  <section id="bracket" class="reveal">
+    <h2 class="section-title">TOURNAMENT BRACKET</h2>
+    <div class="bracket-controls">
+      <button class="bracket-btn" id="zoomIn"  onclick="bracketZoom(0.15)" title="Zoom In">&#43;</button>
+      <button class="bracket-btn" id="zoomOut" onclick="bracketZoom(-0.15)" title="Zoom Out">&#8722;</button>
+      <button class="bracket-btn" onclick="bracketReset()" title="Reset View">&#8635;</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+    </div>
+    <div id="bracketViewport">
+      <div id="bracketContainer">
+        <div class="skeleton-bracket">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STREAM -->
+  <section id="stream" class="reveal">
+    <h2 class="section-title">LIVE STREAM</h2>
+    <div class="stream-card">
+      <div class="stream-placeholder" id="streamPlaceholder">
+        <div class="icon">&#128225;</div>
+        <span>STREAM BELUM AKTIF</span>
+        <span style="font-size:13px;opacity:.5;">Live stream will appear here when the event starts</span>
+      </div>
+      <iframe id="liveFrame" width="100%" height="650" src="" allowfullscreen style="display:none;"></iframe>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section id="schedule" class="reveal">
+    <h2 class="section-title">MATCH SCHEDULE</h2>
+    <div id="scheduleContainer" class="grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="teams" class="reveal">
+    <h2 class="section-title">PARTICIPATING TEAMS</h2>
+    <div class="search-bar-wrap">
+      <input type="text" id="teamSearch" class="search-bar" placeholder="&#128269;  Search team..." oninput="filterTeams(this.value)">
+    </div>
+    <div id="teamsContainer" class="grid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+  </section>
+
+  <!-- STANDINGS -->
+  <section id="standings" class="reveal">
+    <h2 class="section-title">STANDINGS</h2>
+    <div id="standingsContainer" class="table-wrapper">
+      <div class="skeleton-table">
+        <div class="skeleton-row" style="width:100%;height:40px;"></div>
+        <div class="skeleton-row" style="width:100%;height:36px;margin-top:4px;"></div>
+        <div class="skeleton-row" style="width:100%;height:36px;margin-top:4px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MVP -->
+  <section id="mvp" class="reveal">
+    <h2 class="section-title">MVP PLAYER</h2>
+    <div class="mvp-card">
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="champion-logo" alt="MVP">
+      <h3>MVP OF TOURNAMENT</h3>
+      <p>Waiting for MVP announcement...</p>
+    </div>
+  </section>
+
+  <!-- CHAMPION -->
+  <section id="champion" class="reveal">
+    <h2 class="section-title">CHAMPION SPOTLIGHT</h2>
+    <div id="championCard">
+      <canvas id="confettiCanvas"></canvas>
+      <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="champion-logo" alt="Champion">
+      <h3>WAITING FOR CHAMPION</h3>
+      <p>The next champion will be crowned here.</p>
+    </div>
+  </section>
+
+  <!-- TEAM MODAL -->
+  <div id="teamModal" onclick="if(event.target===this)closeTeamModal()">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeTeamModal()">&#10005;</span>
+      <div id="modalLogoWrap" style="margin-bottom:14px;">
+        <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" style="width:70px;border-radius:50%;border:2px solid rgba(255,255,255,.1);" alt="Team">
+      </div>
+      <h2 id="modalTeamName">TEAM NAME</h2>
+      <div class="modal-tags">
+        <span id="modalRank"    class="modal-tag">Rank: -</span>
+        <span id="modalWinrate" class="modal-tag">Winrate: -</span>
+      </div>
+      <p id="modalCaptain" style="margin-top:16px;opacity:.7;">Captain: -</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <img src="https://drive.google.com/uc?export=view&id=1u5w9cQ_t9Tir5n3wRCuxmFu2tV1UcDgu" class="footer-logo" alt="ANVA">
+    <p>ANVA E-SPORT TOURNAMENT &copy; 2026</p>
+    <p style="margin-top:8px;font-size:11px;opacity:.3;">AUTO-REFRESHES EVERY 15 SECONDS</p>
+  </footer>
+
+  <script>
+
+  (function () {
+    const canvas = document.getElementById('particles');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId;
+
+    function resize() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function spawnParticles() {
+      particles = [];
+      const count = Math.min(200, Math.floor(window.innerWidth * window.innerHeight / 8000));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x:     Math.random() * canvas.width,
+          y:     Math.random() * canvas.height,
+          size:  Math.random() * 1.5 + 0.3,
+          speed: Math.random() * 0.4 + 0.1,
+          alpha: Math.random() * 0.4 + 0.1
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+        ctx.fill();
+        p.y -= p.speed;
+        if (p.y < -p.size) {
+          p.y = canvas.height + p.size;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+      animId = requestAnimationFrame(animate);
+    }
+
+    resize();
+    spawnParticles();
+    animate();
+
+    window.addEventListener('resize', () => {
+      resize();
+      spawnParticles();
+    });
+
+  })();
+
+</script>
+  <script>
+
+  function renderBracket(bracket) {
+    const container = document.getElementById('bracketContainer');
+    if (!container) return;
+
+    if (!bracket || !bracket.length) {
+      container.innerHTML = '<p style="opacity:.4;text-align:center;padding:60px 0;letter-spacing:2px;font-size:13px;">NO BRACKET DATA YET</p>';
+      return;
+    }
+
+    // Group matches by round
+    const rounds = {};
+    bracket.forEach(match => {
+      const round = (match.Round || 'ROUND 1').toUpperCase();
+      if (!rounds[round]) rounds[round] = [];
+      rounds[round].push(match);
+    });
+
+    const roundOrder = ['ROUND 1', 'ROUND 2', 'ROUND 3', 'QUARTER FINAL', 'SEMI FINAL', 'GRAND FINAL'];
+    const activeRounds = roundOrder.filter(r => rounds[r]);
+
+    // Build HTML
+    let html = '<div class="bracket-wrapper">';
+
+    activeRounds.forEach(round => {
+      html += `<div class="round"><div class="round-title">${round}</div>`;
+
+      rounds[round].forEach(match => {
+        const isBye = String(match.TeamB || '').toUpperCase().trim() === 'BYE';
+        const winnerA = match.ScoreA > match.ScoreB;
+        const winnerB = match.ScoreB > match.ScoreA;
+
+        html += `
+          <div class="match">
+            <div class="team ${winnerA ? 'team-winner' : ''}">
+              <span>${escHtml(match.TeamA || 'TBD')}</span>
+              <span class="score">${match.ScoreA !== undefined && match.ScoreA !== '' ? match.ScoreA : ''}</span>
+            </div>
+            ${isBye
+              ? `<div class="team bye-team"><span>AUTO ADVANCE</span><span class="score">&#10003;</span></div>`
+              : `<div class="team ${winnerB ? 'team-winner' : ''}">
+                   <span>${escHtml(match.TeamB || 'TBD')}</span>
+                   <span class="score">${match.ScoreB !== undefined && match.ScoreB !== '' ? match.ScoreB : ''}</span>
+                 </div>`
+            }
+          </div>
+        `;
+      });
+
+      html += '</div>'; // end .round
+    });
+
+    html += '</div>'; // end .bracket-wrapper
+    container.innerHTML = html;
+
+    setTimeout(drawConnectors, 250);
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function drawConnectors() {
+    const wrapper = document.querySelector('.bracket-wrapper');
+    if (!wrapper) return;
+
+    // Remove old SVG
+    const old = wrapper.querySelector('.connector-svg');
+    if (old) old.remove();
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('connector-svg');
+    wrapper.appendChild(svg);
+
+    const rounds = wrapper.querySelectorAll('.round');
+    const parent = wrapper.getBoundingClientRect();
+
+    for (let r = 0; r < rounds.length - 1; r++) {
+      const currMatches = rounds[r].querySelectorAll('.match');
+      const nextMatches = rounds[r + 1].querySelectorAll('.match');
+
+      currMatches.forEach((match, i) => {
+        const target = nextMatches[Math.floor(i / 2)];
+        if (!target) return;
+
+        const s  = match.getBoundingClientRect();
+        const e  = target.getBoundingClientRect();
+        const x1 = s.right  - parent.left;
+        const y1 = s.top + s.height / 2 - parent.top;
+        const x2 = e.left   - parent.left;
+        const y2 = e.top + e.height / 2 - parent.top;
+        const mx = (x1 + x2) / 2;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('class', 'connector-line');
+        svg.appendChild(path);
+      });
+    }
+  }
+
+  window.addEventListener('resize', drawConnectors);
+
+</script>
+  <script>
+
+  (function () {
+
+    const EVENT_DATE = new Date('2026-08-01T18:00:00+07:00');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const el = document.getElementById('countdown');
+      if (!el) return;
+
+      const now      = new Date();
+      const distance = EVENT_DATE - now;
+
+      if (distance <= 0) {
+        el.textContent = 'TOURNAMENT IS LIVE!';
+        el.style.color = '#7dffb2';
+        return;
+      }
+
+      const days    = Math.floor(distance / 86400000);
+      const hours   = Math.floor((distance % 86400000) / 3600000);
+      const minutes = Math.floor((distance % 3600000)  / 60000);
+      const seconds = Math.floor((distance % 60000)    / 1000);
+
+      el.textContent = days + 'd ' + pad(hours) + 'h ' + pad(minutes) + 'm ' + pad(seconds) + 's';
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+  })();
+
+</script>
+  <script>
+
+  /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     SCRIPT_ADVANCED.html
+     Advanced features: scroll-reveal, animated counters,
+     scrollspy nav, toast notifications, confetti
+  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+  /* â”€â”€ 1. SCROLL REVEAL (Intersection Observer) â”€â”€â”€â”€â”€â”€â”€ */
+  (function initScrollReveal() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('revealed');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    // Observe section-level reveals
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Also observe dynamically added card reveals via MutationObserver
+    const mo = new MutationObserver(() => {
+      document.querySelectorAll('.reveal-card:not(.observed)').forEach(el => {
+        el.classList.add('observed');
+        io.observe(el);
+      });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  })();
+
+
+  /* â”€â”€ 2. ANIMATED COUNTER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  function animateCounter(id, target) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    // Only animate numbers
+    if (typeof target !== 'number') {
+      el.textContent = target;
+      return;
+    }
+
+    const duration = 1200;
+    const start    = performance.now();
+    const from     = parseInt(el.textContent) || 0;
+
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased    = 1 - Math.pow(1 - progress, 3); // cubic ease-out
+      el.textContent = Math.round(from + (target - from) * eased);
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+
+  /* â”€â”€ 3. SCROLLSPY NAV â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  (function initScrollspy() {
+    const sections = ['hero','stats','live','bracket','stream','schedule','teams','standings','mvp','champion'];
+    const links    = document.querySelectorAll('.nav-menu a[data-nav]');
+
+    function activate(id) {
+      links.forEach(a => a.classList.toggle('nav-active', a.dataset.nav === id));
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) activate(e.target.id);
+      });
+    }, { rootMargin: '-40% 0px -50% 0px' });
+
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+
+    // Navbar shadow on scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (!nav) return;
+      nav.classList.toggle('navbar-scrolled', window.scrollY > 30);
+    }, { passive: true });
+  })();
+
+
+  /* â”€â”€ 4. TOAST NOTIFICATIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  function showToast(message, type) {
+    // type: 'success' | 'error' | 'info'
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-' + (type || 'info');
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    // Trigger animation
+    requestAnimationFrame(() => toast.classList.add('toast-show'));
+
+    // Auto dismiss
+    setTimeout(() => {
+      toast.classList.remove('toast-show');
+      setTimeout(() => toast.remove(), 400);
+    }, 3000);
+  }
+
+
+  /* â”€â”€ 5. CONFETTI â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  (function initConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    if (!canvas) return;
+
+    const ctx    = canvas.getContext('2d');
+    const colors = ['#FFD700','#C0C0C0','#FFFFFF','#ff6b6b','#74b9ff','#55efc4'];
+    let pieces   = [];
+    let running  = false;
+    let rafId;
+
+    function resize() {
+      const parent = canvas.parentElement;
+      canvas.width  = parent.offsetWidth;
+      canvas.height = parent.offsetHeight;
+    }
+
+    function spawnPiece() {
+      return {
+        x:     Math.random() * canvas.width,
+        y:     -10,
+        w:     Math.random() * 8 + 4,
+        h:     Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx:    (Math.random() - 0.5) * 2,
+        vy:    Math.random() * 2 + 1.5,
+        rot:   Math.random() * 360,
+        spin:  (Math.random() - 0.5) * 6,
+        life:  1
+      };
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p, i) => {
+        p.x   += p.vx;
+        p.y   += p.vy;
+        p.rot += p.spin;
+        p.vy  += 0.03; // gravity
+        p.life -= 0.004;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle   = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+
+      // Remove dead pieces
+      pieces = pieces.filter(p => p.life > 0 && p.y < canvas.height + 20);
+
+      if (running || pieces.length > 0) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // Public API
+    window.startConfetti = function() {
+      resize();
+      running = true;
+      cancelAnimationFrame(rafId);
+
+      // Burst spawn
+      for (let i = 0; i < 120; i++) {
+        const p = spawnPiece();
+        p.y = Math.random() * canvas.height * 0.4;
+        pieces.push(p);
+      }
+
+      // Continuous spawn for 3s
+      let elapsed = 0;
+      const spawnInterval = setInterval(() => {
+        for (let i = 0; i < 8; i++) pieces.push(spawnPiece());
+        elapsed += 100;
+        if (elapsed >= 3000) { running = false; clearInterval(spawnInterval); }
+      }, 100);
+
+      loop();
+    };
+
+    window.stopConfetti = function() {
+      running = false;
+    };
+
+    // Auto-trigger confetti if champion section is intersected AND champion exists
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const h3 = document.querySelector('#championCard h3');
+          if (h3 && h3.textContent !== 'WAITING FOR CHAMPION') {
+            startConfetti();
+          }
+        }
+      });
+    }, { threshold: 0.4 });
+
+    const champ = document.getElementById('champion');
+    if (champ) io.observe(champ);
+
+    window.addEventListener('resize', resize);
+    resize();
+  })();
+
+
+  /* â”€â”€ 6. BRACKET DRAG TO PAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  (function initBracketPan() {
+    const viewport  = document.getElementById('bracketViewport');
+    const container = document.getElementById('bracketContainer');
+    if (!viewport || !container) return;
+
+    let isDragging = false;
+    let startX, startY, scrollLeft, scrollTop;
+
+    viewport.addEventListener('mousedown', e => {
+      isDragging = true;
+      startX     = e.pageX - viewport.offsetLeft;
+      startY     = e.pageY - viewport.offsetTop;
+      scrollLeft = viewport.scrollLeft;
+      scrollTop  = viewport.scrollTop;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    viewport.addEventListener('mouseleave', () => { isDragging = false; viewport.style.cursor = 'grab'; });
+    viewport.addEventListener('mouseup',    () => { isDragging = false; viewport.style.cursor = 'grab'; });
+    viewport.addEventListener('mousemove',  e => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - viewport.offsetLeft;
+      const y = e.pageY - viewport.offsetTop;
+      viewport.scrollLeft = scrollLeft - (x - startX);
+      viewport.scrollTop  = scrollTop  - (y - startY);
+    });
+
+    // Pinch zoom on mobile
+    let lastDist = 0;
+    viewport.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        lastDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    });
+    viewport.addEventListener('touchmove', e => {
+      if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const delta = (dist - lastDist) * 0.003;
+        lastDist    = dist;
+        bracketZoom(delta);
+      }
+    });
+  })();
+
+</script>
+
+
+  <script>
+
+    /* â”€â”€ HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function scrollTo(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* â”€â”€ NAV TOGGLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function toggleNav() {
+      const menu = document.getElementById('navMenu');
+      const btn  = document.getElementById('hamburger');
+      menu.classList.toggle('open');
+      btn.classList.toggle('active');
+    }
+
+    document.querySelectorAll('.nav-menu a').forEach(a => {
+      a.addEventListener('click', () => {
+        document.getElementById('navMenu').classList.remove('open');
+        document.getElementById('hamburger').classList.remove('active');
+      });
+    });
+
+    /* â”€â”€ BRACKET ZOOM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    let _bracketScale = 1;
+    function bracketZoom(delta) {
+      _bracketScale = Math.min(2, Math.max(0.4, _bracketScale + delta));
+      document.getElementById('bracketContainer').style.transform = `scale(${_bracketScale})`;
+      document.getElementById('zoomLabel').textContent = Math.round(_bracketScale * 100) + '%';
+    }
+    function bracketReset() {
+      _bracketScale = 1;
+      document.getElementById('bracketContainer').style.transform = 'scale(1)';
+      document.getElementById('zoomLabel').textContent = '100%';
+    }
+
+    /* â”€â”€ LOADING SCREEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const ls = document.getElementById('loading-screen');
+        ls.classList.add('hide');
+        setTimeout(() => ls.style.display = 'none', 500);
+      }, 3000);
+
+      loadData();
+      setInterval(loadData, 15000);
+    });
+
+    /* â”€â”€ DATA LOADER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function loadData() {
+      google.script.run
+        .withSuccessHandler(data => {
+          loadTournament(data);
+          updateRefreshBadge();
+          showToast('Data refreshed âœ“', 'success');
+        })
+        .withFailureHandler(err => {
+          console.error('Data load failed:', err);
+          showToast('Failed to load data', 'error');
+        })
+        .getTournamentData();
+    }
+
+    function updateRefreshBadge() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,'0');
+      const m = String(now.getMinutes()).padStart(2,'0');
+      const s = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('refreshTime').textContent = h + ':' + m + ':' + s;
+      const badge = document.getElementById('refreshBadge');
+      badge.classList.add('pulse');
+      setTimeout(() => badge.classList.remove('pulse'), 1000);
+    }
+
+    function loadTournament(data) {
+      renderStats(data.stats || []);
+      renderMatches(data.matches || []);
+      renderBracket(data.bracket || []);
+      renderSchedule(data.schedule || []);
+      renderTeams(data.teams || []);
+      renderStandings(data.standings || []);
+      setStream(data.stream || '');
+    }
+
+    /* â”€â”€ STREAM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function setStream(url) {
+      const frame       = document.getElementById('liveFrame');
+      const placeholder = document.getElementById('streamPlaceholder');
+      if (url && url.trim()) {
+        frame.src = url;
+        frame.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      }
+    }
+
+    /* â”€â”€ RENDER STATS (animated counter) â”€â”€â”€â”€â”€ */
+    function renderStats(stats) {
+      if (!stats.length) return;
+      const s = stats[0];
+      if (s.TotalTeams)   animateCounter('totalTeams',  parseInt(s.TotalTeams)  || 0);
+      if (s.TotalMatches) animateCounter('totalMatches', parseInt(s.TotalMatches) || 0);
+      if (s.PrizePool)    document.getElementById('prizePool').textContent = s.PrizePool;
+    }
+
+    /* â”€â”€ RENDER LIVE MATCHES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function renderMatches(matches) {
+      const el = document.getElementById('liveMatches');
+      if (!matches.length) {
+        el.innerHTML = '<p class="empty-msg">NO LIVE MATCHES RIGHT NOW</p>';
+        return;
+      }
+      el.innerHTML = matches.map(m => `
+        <div class="card live-card reveal-card">
+          <div class="live-badge">${m.Status || 'LIVE'}</div>
+          <p class="match-round">${m.Round || 'MATCH'}</p>
+          <h3>${m.TeamA || 'TBD'}</h3>
+          <h2 class="match-score">${m.ScoreA || 0} &ndash; ${m.ScoreB || 0}</h2>
+          <h3>${m.TeamB || 'TBD'}</h3>
+          <p class="match-map">MAP: ${m.Map || '-'}</p>
+        </div>
+      `).join('');
+    }
+
+    /* â”€â”€ TEAMS (with search support) â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    let _allTeams = [];
+    function renderTeams(teams) {
+      _allTeams = teams;
+      displayTeams(teams);
+    }
+
+    function displayTeams(teams) {
+      const el = document.getElementById('teamsContainer');
+      if (!teams.length) {
+        el.innerHTML = '<p class="empty-msg" style="grid-column:1/-1">NO TEAMS FOUND</p>';
+        return;
+      }
+      el.innerHTML = teams.map((team, idx) => {
+        const wr = parseFloat(team.Winrate) || 0;
+        const medal = idx === 0 ? '&#127945;' : idx === 1 ? '&#129352;' : idx === 2 ? '&#129353;' : '#' + (team.Rank || (idx+1));
+        return `
+          <div class="card team-card reveal-card" onclick='openTeamModal(${JSON.stringify(team)})' style="animation-delay:${idx*0.05}s">
+            <div class="team-rank">${medal}</div>
+            <h3>${team.TeamName || 'TBD'}</h3>
+            <p>Captain: ${team.Captain || '-'}</p>
+            <p style="margin-top:6px;font-size:13px;color:rgba(255,255,255,.5);">Winrate: ${wr}%</p>
+            <div class="winrate-bar-wrap">
+              <div class="winrate-bar" style="width:${Math.min(wr,100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterTeams(query) {
+      const q = query.toLowerCase().trim();
+      if (!q) { displayTeams(_allTeams); return; }
+      displayTeams(_allTeams.filter(t =>
+        (t.TeamName || '').toLowerCase().includes(q) ||
+        (t.Captain  || '').toLowerCase().includes(q)
+      ));
+    }
+
+    /* â”€â”€ RENDER SCHEDULE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function renderSchedule(schedule) {
+      const el = document.getElementById('scheduleContainer');
+      if (!schedule.length) {
+        el.innerHTML = '<p class="empty-msg" style="grid-column:1/-1">NO SCHEDULE YET</p>';
+        return;
+      }
+      el.innerHTML = schedule.map((item, i) => `
+        <div class="card schedule-card reveal-card" style="animation-delay:${i*0.06}s">
+          <h3>${item.MatchID || 'MATCH'}</h3>
+          <div class="match-teams">${item.TeamA || 'TBD'} vs ${item.TeamB || 'TBD'}</div>
+          <div class="match-meta">
+            <span class="tag">&#128197; ${item.Date || '-'}</span>
+            <span class="tag">&#128336; ${item.Time || '-'}</span>
+            <span class="tag">${item.Format || '-'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* â”€â”€ RENDER STANDINGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function renderStandings(data) {
+      const el = document.getElementById('standingsContainer');
+      if (!data.length) {
+        el.innerHTML = '<p class="empty-msg">NO STANDINGS YET</p>';
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr>
+            <th>#</th><th>Team</th><th>W</th><th>L</th><th>Points</th>
+          </tr></thead>
+          <tbody>
+            ${data.map((t, i) => `
+              <tr class="reveal-card" style="animation-delay:${i*0.04}s">
+                <td>${t.Rank || (i+1)}</td>
+                <td>${t.Team || t.TeamName || '-'}</td>
+                <td>${t.Win || 0}</td>
+                <td>${t.Lose || 0}</td>
+                <td>${t.Points || 0}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /* â”€â”€ TEAM MODAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    function openTeamModal(team) {
+      document.getElementById('modalTeamName').textContent  = team.TeamName || '-';
+      document.getElementById('modalRank').textContent      = 'Rank: ' + (team.Rank || '-');
+      document.getElementById('modalWinrate').textContent   = 'Winrate: ' + (team.Winrate || '-') + '%';
+      document.getElementById('modalCaptain').textContent   = 'Captain: ' + (team.Captain || '-');
+      document.getElementById('teamModal').style.display    = 'flex';
+    }
+
+    function closeTeamModal() {
+      document.getElementById('teamModal').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeTeamModal();
+    });
+
+  </script>
+
+</body>
+</html>

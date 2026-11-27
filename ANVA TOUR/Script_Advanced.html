@@ -1,0 +1,270 @@
+<script>
+
+  /* ══════════════════════════════════════════════════════
+     SCRIPT_ADVANCED.html
+     Advanced features: scroll-reveal, animated counters,
+     scrollspy nav, toast notifications, confetti
+  ══════════════════════════════════════════════════════ */
+
+  /* ── 1. SCROLL REVEAL (Intersection Observer) ─────── */
+  (function initScrollReveal() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('revealed');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    // Observe section-level reveals
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Also observe dynamically added card reveals via MutationObserver
+    const mo = new MutationObserver(() => {
+      document.querySelectorAll('.reveal-card:not(.observed)').forEach(el => {
+        el.classList.add('observed');
+        io.observe(el);
+      });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  })();
+
+
+  /* ── 2. ANIMATED COUNTER ──────────────────────────── */
+  function animateCounter(id, target) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    // Only animate numbers
+    if (typeof target !== 'number') {
+      el.textContent = target;
+      return;
+    }
+
+    const duration = 1200;
+    const start = performance.now();
+    const from = parseInt(el.textContent) || 0;
+
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // cubic ease-out
+      el.textContent = Math.round(from + (target - from) * eased);
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+
+  /* ── 3. SCROLLSPY NAV ─────────────────────────────── */
+  (function initScrollspy() {
+    const sections = ['hero', 'stats', 'live', 'bracket', 'stream', 'schedule', 'teams', 'standings', 'mvp', 'champion'];
+    const links = document.querySelectorAll('.nav-menu a[data-nav]');
+
+    function activate(id) {
+      links.forEach(a => a.classList.toggle('nav-active', a.dataset.nav === id));
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) activate(e.target.id);
+      });
+    }, { rootMargin: '-40% 0px -50% 0px' });
+
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+
+    // Navbar shadow on scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (!nav) return;
+      nav.classList.toggle('navbar-scrolled', window.scrollY > 30);
+    }, { passive: true });
+  })();
+
+
+  /* ── 4. TOAST NOTIFICATIONS ───────────────────────── */
+  function showToast(message, type) {
+    // type: 'success' | 'error' | 'info'
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-' + (type || 'info');
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    // Trigger animation
+    requestAnimationFrame(() => toast.classList.add('toast-show'));
+
+    // Auto dismiss
+    setTimeout(() => {
+      toast.classList.remove('toast-show');
+      setTimeout(() => toast.remove(), 400);
+    }, 3000);
+  }
+
+
+  /* ── 5. CONFETTI ──────────────────────────────────── */
+  (function initConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const colors = ['#FFD700', '#C0C0C0', '#FFFFFF', '#ff6b6b', '#74b9ff', '#55efc4'];
+    let pieces = [];
+    let running = false;
+    let rafId;
+
+    function resize() {
+      const parent = canvas.parentElement;
+      canvas.width = parent.offsetWidth;
+      canvas.height = parent.offsetHeight;
+    }
+
+    function spawnPiece() {
+      return {
+        x: Math.random() * canvas.width,
+        y: -10,
+        w: Math.random() * 8 + 4,
+        h: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 2,
+        vy: Math.random() * 2 + 1.5,
+        rot: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 6,
+        life: 1
+      };
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.spin;
+        p.vy += 0.03; // gravity
+        p.life -= 0.004;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      // Remove dead pieces
+      pieces = pieces.filter(p => p.life > 0 && p.y < canvas.height + 20);
+
+      if (running || pieces.length > 0) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // Public API
+    window.startConfetti = function () {
+      resize();
+      running = true;
+      cancelAnimationFrame(rafId);
+
+      // Burst spawn
+      for (let i = 0; i < 120; i++) {
+        const p = spawnPiece();
+        p.y = Math.random() * canvas.height * 0.4;
+        pieces.push(p);
+      }
+
+      // Continuous spawn for 3s
+      let elapsed = 0;
+      const spawnInterval = setInterval(() => {
+        for (let i = 0; i < 8; i++) pieces.push(spawnPiece());
+        elapsed += 100;
+        if (elapsed >= 3000) { running = false; clearInterval(spawnInterval); }
+      }, 100);
+
+      loop();
+    };
+
+    window.stopConfetti = function () {
+      running = false;
+    };
+
+    // Auto-trigger confetti if champion section is intersected AND champion exists
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const h3 = document.querySelector('#championCard h3');
+          if (h3 && h3.textContent !== 'WAITING FOR CHAMPION') {
+            startConfetti();
+          }
+        }
+      });
+    }, { threshold: 0.4 });
+
+    const champ = document.getElementById('champion');
+    if (champ) io.observe(champ);
+
+    window.addEventListener('resize', resize);
+    resize();
+  })();
+
+
+  /* ── 6. BRACKET DRAG TO PAN ───────────────────────── */
+  (function initBracketPan() {
+    const viewport = document.getElementById('bracketViewport');
+    const container = document.getElementById('bracketContainer');
+    if (!viewport || !container) return;
+
+    let isDragging = false;
+    let startX, startY, scrollLeft, scrollTop;
+
+    viewport.addEventListener('mousedown', e => {
+      isDragging = true;
+      startX = e.pageX - viewport.offsetLeft;
+      startY = e.pageY - viewport.offsetTop;
+      scrollLeft = viewport.scrollLeft;
+      scrollTop = viewport.scrollTop;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    viewport.addEventListener('mouseleave', () => { isDragging = false; viewport.style.cursor = 'grab'; });
+    viewport.addEventListener('mouseup', () => { isDragging = false; viewport.style.cursor = 'grab'; });
+    viewport.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - viewport.offsetLeft;
+      const y = e.pageY - viewport.offsetTop;
+      viewport.scrollLeft = scrollLeft - (x - startX);
+      viewport.scrollTop = scrollTop - (y - startY);
+    });
+
+    // Pinch zoom on mobile
+    let lastDist = 0;
+    viewport.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        lastDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    });
+    viewport.addEventListener('touchmove', e => {
+      if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const delta = (dist - lastDist) * 0.003;
+        lastDist = dist;
+        bracketZoom(delta);
+      }
+    });
+  })();
+
+</script>

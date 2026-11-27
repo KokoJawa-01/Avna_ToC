@@ -1,0 +1,105 @@
+<script>
+
+  function renderBracket(bracket) {
+    const container = document.getElementById('bracketContainer');
+    if (!container) return;
+
+    if (!bracket || !bracket.length) {
+      container.innerHTML = '<p style="opacity:.4;text-align:center;padding:60px 0;letter-spacing:2px;font-size:13px;">NO BRACKET DATA YET</p>';
+      return;
+    }
+
+    // Group matches by round
+    const rounds = {};
+    bracket.forEach(match => {
+      const round = (match.Round || 'ROUND 1').toUpperCase();
+      if (!rounds[round]) rounds[round] = [];
+      rounds[round].push(match);
+    });
+
+    const roundOrder = ['ROUND 1', 'ROUND 2', 'ROUND 3', 'QUARTER FINAL', 'SEMI FINAL', 'GRAND FINAL'];
+    const activeRounds = roundOrder.filter(r => rounds[r]);
+
+    // Build HTML
+    let html = '<div class="bracket-wrapper">';
+
+    activeRounds.forEach(round => {
+      html += `<div class="round"><div class="round-title">${round}</div>`;
+
+      rounds[round].forEach(match => {
+        const isBye = String(match.TeamB || '').toUpperCase().trim() === 'BYE';
+        const winnerA = match.ScoreA > match.ScoreB;
+        const winnerB = match.ScoreB > match.ScoreA;
+
+        html += `
+          <div class="match">
+            <div class="team ${winnerA ? 'team-winner' : ''}">
+              <span>${escHtml(match.TeamA || 'TBD')}</span>
+              <span class="score">${match.ScoreA !== undefined && match.ScoreA !== '' ? match.ScoreA : ''}</span>
+            </div>
+            ${isBye
+              ? `<div class="team bye-team"><span>AUTO ADVANCE</span><span class="score">&#10003;</span></div>`
+              : `<div class="team ${winnerB ? 'team-winner' : ''}">
+                   <span>${escHtml(match.TeamB || 'TBD')}</span>
+                   <span class="score">${match.ScoreB !== undefined && match.ScoreB !== '' ? match.ScoreB : ''}</span>
+                 </div>`
+            }
+          </div>
+        `;
+      });
+
+      html += '</div>'; // end .round
+    });
+
+    html += '</div>'; // end .bracket-wrapper
+    container.innerHTML = html;
+
+    setTimeout(drawConnectors, 250);
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function drawConnectors() {
+    const wrapper = document.querySelector('.bracket-wrapper');
+    if (!wrapper) return;
+
+    // Remove old SVG
+    const old = wrapper.querySelector('.connector-svg');
+    if (old) old.remove();
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('connector-svg');
+    wrapper.appendChild(svg);
+
+    const rounds = wrapper.querySelectorAll('.round');
+    const parent = wrapper.getBoundingClientRect();
+
+    for (let r = 0; r < rounds.length - 1; r++) {
+      const currMatches = rounds[r].querySelectorAll('.match');
+      const nextMatches = rounds[r + 1].querySelectorAll('.match');
+
+      currMatches.forEach((match, i) => {
+        const target = nextMatches[Math.floor(i / 2)];
+        if (!target) return;
+
+        const s  = match.getBoundingClientRect();
+        const e  = target.getBoundingClientRect();
+        const x1 = s.right  - parent.left;
+        const y1 = s.top + s.height / 2 - parent.top;
+        const x2 = e.left   - parent.left;
+        const y2 = e.top + e.height / 2 - parent.top;
+        const mx = (x1 + x2) / 2;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('class', 'connector-line');
+        svg.appendChild(path);
+      });
+    }
+  }
+
+  window.addEventListener('resize', drawConnectors);
+
+</script>
